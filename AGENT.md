@@ -8,8 +8,9 @@
 2. [`docs/product/mvp.md`](docs/product/mvp.md) — MVP の合意内容（仕様のたたき台）
 3. [`docs/product/data-model.md`](docs/product/data-model.md) — データモデル案
 4. [`docs/architecture/overview.md`](docs/architecture/overview.md) — 論理アーキテクチャ
-5. [`docs/documentation-strategy.md`](docs/documentation-strategy.md) — 新規ドキュメントの置き場所
-6. [`docs/meta/ai-development.md`](docs/meta/ai-development.md) — AI 基盤（ルール・コマンド・ワークフロー）
+5. [`docs/operations/vercel.md`](docs/operations/vercel.md) — Vercel の設定・デプロイ・障害調査
+6. [`docs/documentation-strategy.md`](docs/documentation-strategy.md) — 新規ドキュメントの置き場所
+7. [`docs/meta/ai-development.md`](docs/meta/ai-development.md) — AI 基盤（ルール・コマンド・ワークフロー）
 
 ## AI 開発基盤（ルール・コマンド）
 
@@ -35,7 +36,7 @@ npm run dev
 
 ブラウザで http://localhost:3000 を開く。本番相当のビルド確認は `npm run build` のあと `npm start`。
 
-**Vercel**: リポジトリ接続時に **Root Directory を `web`** に設定する。詳細は [`docs/architecture/overview.md`](docs/architecture/overview.md) の「Vercel でデプロイするとき」。
+**Vercel**: リポジトリ接続時に **Root Directory を `web`**、**Framework Preset を Next.js** に設定する。調査・再デプロイ・本番ブラウザ確認は [`docs/operations/vercel.md`](docs/operations/vercel.md) を参照する。
 
 ## プロダクト上の固定方針（要約）
 

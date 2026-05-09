@@ -7,6 +7,7 @@ alwaysApply: true
 
 - 仕様の正本は **`docs/product/mvp.md`** と **`docs/product/data-model.md`**。実装前に差分がないか確認する。
 - アプリのコードは **`web/`** の Next.js のみ（ルートはドキュメントとエージェント用ファイル）。
+- Vercel は **Root Directory `web` / Framework Preset `Next.js`** が前提。デプロイ・障害調査は **`docs/operations/vercel.md`** を確認する。
 - 仕様・スコープ・データモデルが変わったら、**コードと同じ変更セットで** `docs/` を更新する。
 - 検証: 変更後は可能なら `cd web && npm run build`。UI 変更はローカル `npm run dev` とブラウザで確認する。
 - **秘密情報**（API キー等）をリポジトリに含めない。環境変数は `.env*` をコミットしない（既存 `.gitignore` 順守）。

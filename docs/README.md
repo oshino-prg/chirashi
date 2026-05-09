@@ -7,6 +7,7 @@
 | [product/mvp.md](product/mvp.md) | MVP の目的、入力出力、制約、テンプレ方針 |
 | [product/data-model.md](product/data-model.md) | Flyer / LineItem / Template のフィールド案 |
 | [architecture/overview.md](architecture/overview.md) | スタック（Next.js / `web/`）、論理パイプライン、Vercel 手順 |
+| [operations/vercel.md](operations/vercel.md) | Vercel のプロジェクト設定、404 調査、再デプロイ、ブラウザ確認手順 |
 
 ## アプリケーションコード
 

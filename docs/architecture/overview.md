@@ -20,6 +20,8 @@
 
 API キーをサーバ側に隠す Route Handler を追加する場合は、Vercel の **Environment Variables** に設定する。
 
+運用時の確認コマンド、`404 NOT_FOUND` の切り分け、再デプロイ手順は [`docs/operations/vercel.md`](../operations/vercel.md) を正とする。
+
 ---
 
 以下は従来どおり、[`mvp.md`](../product/mvp.md) を満たす**論理構成**と、まだ決めきれていない点である。
@@ -58,3 +60,4 @@ API キーをサーバ側に隠す Route Handler を追加する場合は、Verc
 |------|------|
 | 2026-05-09 | 初版: 論理パイプラインと未決事項 |
 | 2026-05-09 | Next.js（`web/`）・ローカル・Vercel の方針を追記 |
+| 2026-05-09 | Vercel 運用手順への参照を追加 |
