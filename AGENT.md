@@ -6,7 +6,9 @@
 
 1. [`docs/README.md`](docs/README.md) — ドキュメント一覧
 2. [`docs/product/mvp.md`](docs/product/mvp.md) — MVP の合意内容（仕様のたたき台）
-3. [`docs/documentation-strategy.md`](docs/documentation-strategy.md) — 新規ドキュメントの置き場所
+3. [`docs/product/data-model.md`](docs/product/data-model.md) — データモデル案
+4. [`docs/architecture/overview.md`](docs/architecture/overview.md) — 論理アーキテクチャ
+5. [`docs/documentation-strategy.md`](docs/documentation-strategy.md) — 新規ドキュメントの置き場所
 
 ## ドキュメント更新
 
