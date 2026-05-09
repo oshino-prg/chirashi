@@ -9,6 +9,15 @@
 3. [`docs/product/data-model.md`](docs/product/data-model.md) — データモデル案
 4. [`docs/architecture/overview.md`](docs/architecture/overview.md) — 論理アーキテクチャ
 5. [`docs/documentation-strategy.md`](docs/documentation-strategy.md) — 新規ドキュメントの置き場所
+6. [`docs/meta/ai-development.md`](docs/meta/ai-development.md) — AI 基盤（ルール・コマンド・ワークフロー）
+
+## AI 開発基盤（ルール・コマンド）
+
+- **Cursor ルール**: [`.cursor/rules/`](.cursor/rules/)（常時＋ `web/` 向けなど）
+- **カスタムコマンド例**: [`.cursor/commands/verify-web.md`](.cursor/commands/verify-web.md)
+- **運用の説明（正本）**: [`docs/meta/ai-development.md`](docs/meta/ai-development.md)
+
+エージェントは上記に沿い、推測で仕様を広げない。拡張するときは `ai-development.md` を先に更新してからルールやコマンドを足すと一貫しやすい。
 
 ## ドキュメント更新
 

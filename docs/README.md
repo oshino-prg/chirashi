@@ -3,6 +3,7 @@
 | ドキュメント | 内容 |
 |--------------|------|
 | [documentation-strategy.md](documentation-strategy.md) | `AGENT.md` と `docs/` の役割分担、更新ルール |
+| [meta/ai-development.md](meta/ai-development.md) | AI エージェント向け基盤（`.cursor/rules`、コマンド、ワークフロー） |
 | [product/mvp.md](product/mvp.md) | MVP の目的、入力出力、制約、テンプレ方針 |
 | [product/data-model.md](product/data-model.md) | Flyer / LineItem / Template のフィールド案 |
 | [architecture/overview.md](architecture/overview.md) | スタック（Next.js / `web/`）、論理パイプライン、Vercel 手順 |

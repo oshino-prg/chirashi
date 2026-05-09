@@ -1,0 +1,13 @@
+---
+description: chirashi 全体の前提（常時）
+alwaysApply: true
+---
+
+# chirashi — エージェント共通
+
+- 仕様の正本は **`docs/product/mvp.md`** と **`docs/product/data-model.md`**。実装前に差分がないか確認する。
+- アプリのコードは **`web/`** の Next.js のみ（ルートはドキュメントとエージェント用ファイル）。
+- 仕様・スコープ・データモデルが変わったら、**コードと同じ変更セットで** `docs/` を更新する。
+- 検証: 変更後は可能なら `cd web && npm run build`。UI 変更はローカル `npm run dev` とブラウザで確認する。
+- **秘密情報**（API キー等）をリポジトリに含めない。環境変数は `.env*` をコミットしない（既存 `.gitignore` 順守）。
+- 自律的に進める: 不明点は推測で広げすぎず、**MVP の非目標**に触れる場合は `docs/product/mvp.md` を更新する提案か ADR を伴う。

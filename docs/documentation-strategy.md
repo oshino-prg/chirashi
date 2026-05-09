@@ -29,17 +29,19 @@
 | パス | 用途 |
 |------|------|
 | `docs/README.md` | ドキュメント索引 |
+| `docs/meta/` | AI 開発基盤、リポジトリ運用メタ（人間・エージェント共有） |
 | `docs/product/` | MVP 要件、ユーザー価値、スコープ、非目標 |
 | `docs/architecture/` | 技術スタック、構成図、API 概要（決定後） |
 | `docs/adr/` | 重要な技術・プロダクト決定（必要になったら番号付き ADR） |
 
 **更新ルール**: 仕様や「やる／やらない」が変わったら、**実装と同じ PR で** 該当する `docs/` を更新する（AI 駆動開発でも同様）。
 
-## `.cursor/rules` や `RULE.md`（任意）
+## `.cursor/rules` と `.cursor/commands`（任意）
 
-エディタに **常時** 載せたい一文ルールだけに限定する（文字数が増えるほどノイズになる）。
+- **`.cursor/rules/*.mdc`**: Cursor が会話に取り込むルール。**短文・具体**に限定する。詳細は `docs/` へ。
+- **`.cursor/commands/*.md`**: 繰り返し検証用の Slash コマンド。手順の正本は [`docs/meta/ai-development.md`](meta/ai-development.md) に書き、コマンドはそれへの短い誘導でもよい。
 
-例: 言語、フォーマッタ、禁止パターン。詳細仕様は `docs/` に書く。
+従来の **`RULE.md`** 単体運用に比べ、ルールは `.mdc` の frontmatter でスコープを切るとノイズが減る。
 
 ## チャットとの役割分担
 

@@ -1,0 +1,12 @@
+---
+description: web/ 以下の Next.js 実装ルール
+globs: web/**/*.{ts,tsx,js,jsx,mjs}
+alwaysApply: false
+---
+
+# `web/` — Next.js
+
+- App Router 前提。新規ページは `web/app/` 配下に置く。
+- 依存追加は `web/package.json` で行い、`package-lock.json` とセットでコミットする。
+- スタイルは既存の Tailwind に合わせる。無関係なデザイン大改修は避ける。
+- 画像・レイアウト生成を追加するときは **`mvp.md` の制約**（実在品に見えない AI 画像方針など）を守る。
