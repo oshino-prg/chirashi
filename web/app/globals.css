@@ -1,14 +1,29 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f6f1e7;
+  --background: #f7efe2;
   --foreground: #1c1917;
   --chirashi-paper: #fffdf8;
-  --chirashi-paper-2: #f3eadc;
+  --chirashi-paper-2: #f5ead7;
+  --chirashi-paper-3: #eadcc6;
   --chirashi-ink: #1c1917;
-  --chirashi-ink-faint: #d6cfc4;
+  --chirashi-ink-soft: #3f352d;
+  --chirashi-ink-faint: #d8c8b2;
   --chirashi-muted: #57534e;
+  --chirashi-muted-light: #8a8175;
   --chirashi-rust: #b45309;
+  --chirashi-red: #c72323;
+  --chirashi-red-strong: #961b1b;
+  --chirashi-red-soft: #fee4dc;
+  --chirashi-yellow: #f7c948;
+  --chirashi-yellow-strong: #d69e2e;
+  --chirashi-yellow-soft: #fff4c2;
+  --chirashi-border: #e1d1ba;
+  --chirashi-border-strong: #c9ad87;
+  --chirashi-focus: rgba(199, 35, 35, 0.28);
+  --chirashi-shadow-soft: 0 12px 30px rgba(94, 52, 18, 0.08);
+  --chirashi-shadow-card: 0 22px 55px rgba(94, 52, 18, 0.14);
+  --chirashi-shadow-button: 0 10px 20px rgba(199, 35, 35, 0.22);
 }
 
 @theme inline {
@@ -24,10 +39,25 @@
     --foreground: #f5f5f4;
     --chirashi-paper: #1c1917;
     --chirashi-paper-2: #292524;
+    --chirashi-paper-3: #3b3028;
     --chirashi-ink: #fafaf9;
+    --chirashi-ink-soft: #e7e5e4;
     --chirashi-ink-faint: #44403c;
     --chirashi-muted: #a8a29e;
+    --chirashi-muted-light: #78716c;
     --chirashi-rust: #f59e0b;
+    --chirashi-red: #ef4444;
+    --chirashi-red-strong: #fecaca;
+    --chirashi-red-soft: rgba(127, 29, 29, 0.45);
+    --chirashi-yellow: #facc15;
+    --chirashi-yellow-strong: #fbbf24;
+    --chirashi-yellow-soft: rgba(120, 53, 15, 0.45);
+    --chirashi-border: #44403c;
+    --chirashi-border-strong: #78716c;
+    --chirashi-focus: rgba(245, 158, 11, 0.34);
+    --chirashi-shadow-soft: 0 12px 30px rgba(0, 0, 0, 0.16);
+    --chirashi-shadow-card: 0 22px 55px rgba(0, 0, 0, 0.28);
+    --chirashi-shadow-button: 0 10px 20px rgba(0, 0, 0, 0.22);
   }
 }
 
@@ -45,4 +75,15 @@ body {
     var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+::selection {
+  background: var(--chirashi-yellow);
+  color: var(--chirashi-ink);
+}
+
+button,
+input,
+select {
+  font: inherit;
 }
