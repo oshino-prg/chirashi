@@ -1,8 +1,14 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f6f1e7;
+  --foreground: #1c1917;
+  --chirashi-paper: #fffdf8;
+  --chirashi-paper-2: #f3eadc;
+  --chirashi-ink: #1c1917;
+  --chirashi-ink-faint: #d6cfc4;
+  --chirashi-muted: #57534e;
+  --chirashi-rust: #b45309;
 }
 
 @theme inline {
@@ -14,13 +20,29 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #141210;
+    --foreground: #f5f5f4;
+    --chirashi-paper: #1c1917;
+    --chirashi-paper-2: #292524;
+    --chirashi-ink: #fafaf9;
+    --chirashi-ink-faint: #44403c;
+    --chirashi-muted: #a8a29e;
+    --chirashi-rust: #f59e0b;
   }
 }
 
 body {
-  background: var(--background);
+  background: radial-gradient(
+      circle at 20% 20%,
+      color-mix(in srgb, var(--chirashi-paper) 85%, transparent),
+      transparent 55%
+    ),
+    radial-gradient(
+      circle at 80% 0%,
+      color-mix(in srgb, var(--chirashi-rust) 12%, transparent),
+      transparent 45%
+    ),
+    var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
 }
