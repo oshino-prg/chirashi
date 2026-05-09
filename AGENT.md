@@ -16,7 +16,17 @@
 
 ## セットアップ・コマンド
 
-（技術スタック決定後に追記する）
+アプリは **`web/`** 以下の Next.js プロジェクトである。
+
+```bash
+cd web
+npm install
+npm run dev
+```
+
+ブラウザで http://localhost:3000 を開く。本番相当のビルド確認は `npm run build` のあと `npm start`。
+
+**Vercel**: リポジトリ接続時に **Root Directory を `web`** に設定する。詳細は [`docs/architecture/overview.md`](docs/architecture/overview.md) の「Vercel でデプロイするとき」。
 
 ## プロダクト上の固定方針（要約）
 
