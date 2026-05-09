@@ -1,10 +1,22 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { FlyerArtboard } from "@/components/FlyerArtboard";
+import {
+  Button,
+  Callout,
+  Field,
+  Input,
+  SectionHeader,
+  Select,
+  StepGuide,
+} from "@/components/ui/EditorPrimitives";
 import { applyDemoFlyerContent } from "@/lib/draft/demoFlyer";
-import { A4_ARTBOARD_HEIGHT } from "@/lib/render/a4";
+import {
+  A4_ARTBOARD_HEIGHT,
+  A4_ARTBOARD_WIDTH,
+} from "@/lib/render/a4";
 import { exportFlyerArtboardToPng } from "@/lib/render/exportFlyerPng";
 import {
   addLineItem,
@@ -18,6 +30,10 @@ import {
   getTemplateById,
 } from "@/lib/domain/templates";
 import type { Flyer, LineItem } from "@/lib/domain/types";
+import {
+  EDITOR_WORKFLOW_STEPS,
+  calculatePreviewScale,
+} from "@/lib/ui/flyerEditorExperience";
 
 function updateLineItem(
   flyer: Flyer,
@@ -34,8 +50,12 @@ function updateLineItem(
 
 export function FlyerEditor() {
   const artboardRef = useRef<HTMLDivElement>(null);
+  const previewPaneRef = useRef<HTMLDivElement>(null);
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
+  const [previewScale, setPreviewScale] = useState(() =>
+    calculatePreviewScale(640),
+  );
 
   const [flyer, setFlyer] = useState<Flyer>(() =>
     createDraftFlyer(crypto.randomUUID(), defaultTemplate().id),
@@ -48,7 +68,24 @@ export function FlyerEditor() {
 
   const atCapacity = flyer.lineItems.length >= template.maxItems;
 
-  const previewScale = 0.55;
+  useEffect(() => {
+    const pane = previewPaneRef.current;
+    if (!pane) return;
+
+    const updateScale = () => {
+      setPreviewScale(calculatePreviewScale(pane.clientWidth));
+    };
+
+    updateScale();
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", updateScale);
+      return () => window.removeEventListener("resize", updateScale);
+    }
+
+    const resizeObserver = new ResizeObserver(updateScale);
+    resizeObserver.observe(pane);
+    return () => resizeObserver.disconnect();
+  }, []);
 
   async function runDownloadPngFromNode(node: HTMLElement) {
     const blob = await exportFlyerArtboardToPng(node);
@@ -100,139 +137,148 @@ export function FlyerEditor() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-8">
-      <header className="space-y-2 border-b border-[var(--chirashi-ink-faint)] pb-6">
-        <p className="text-xs font-medium uppercase tracking-[0.2em] text-[var(--chirashi-rust)]">
-          MVP 下書き
-        </p>
-        <h1 className="font-[family-name:var(--font-geist-sans)] text-3xl font-semibold tracking-tight text-[var(--chirashi-ink)]">
-          チラシ用 商品一覧
-        </h1>
-        <p className="max-w-2xl text-sm leading-relaxed text-[var(--chirashi-muted)]">
-          テンプレと商品行を編集し、A4 片面のプレビュー（最大 20
-          スロット）を確認して PNG を保存します。未入力の名称・価格はスロット別の仮表記で表示されます。
-        </p>
-        <div className="flex max-w-2xl flex-col gap-2 sm:flex-row sm:flex-wrap">
-          <button
-            type="button"
-            className="rounded-md bg-[var(--chirashi-rust)] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90"
-            onClick={() => setFlyer((f) => applyDemoFlyerContent(f, template))}
-          >
-            サンプル約20点を読み込む
-          </button>
-          <button
-            type="button"
-            disabled={exporting}
-            className="rounded-md border border-[var(--chirashi-rust)] bg-[var(--chirashi-paper)] px-4 py-2.5 text-sm font-semibold text-[var(--chirashi-rust)] shadow-sm transition hover:bg-[var(--chirashi-paper-2)] disabled:cursor-not-allowed disabled:opacity-50"
-            onClick={handleQuickDemoAndPng}
-          >
-            {exporting ? "処理中…" : "サンプルで PNG まで一気に"}
-          </button>
+    <div className="mx-auto flex w-full max-w-[1480px] flex-col gap-6">
+      <header className="overflow-hidden rounded-[2rem] border border-[var(--chirashi-border)] bg-[var(--chirashi-paper)] p-5 shadow-[var(--chirashi-shadow-card)] sm:p-7">
+        <div className="grid gap-6 lg:grid-cols-[1fr_430px] lg:items-end">
+          <div className="space-y-4">
+            <p className="inline-flex rounded-full bg-[var(--chirashi-yellow-soft)] px-3 py-1 text-xs font-black uppercase tracking-[0.2em] text-[var(--chirashi-rust)]">
+              MVP 下書き
+            </p>
+            <div className="space-y-2">
+              <h1 className="text-3xl font-black tracking-tight text-[var(--chirashi-ink)] sm:text-5xl">
+                チラシを最速で作る編集室
+              </h1>
+              <p className="max-w-3xl text-sm leading-relaxed text-[var(--chirashi-muted)] sm:text-base">
+                テンプレを選び、商品を最大 20 点まで並べ、右の A4
+                プレビューを見ながら PNG を保存します。未入力の名称・価格はスロット別の仮表記で埋まります。
+              </p>
+            </div>
+            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+              <Button
+                type="button"
+                onClick={() => setFlyer((f) => applyDemoFlyerContent(f, template))}
+              >
+                サンプル約20点を読み込む
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={exporting}
+                onClick={handleQuickDemoAndPng}
+              >
+                {exporting ? "処理中…" : "サンプルで PNG まで一気に"}
+              </Button>
+            </div>
+          </div>
+          <div className="space-y-3">
+            <StepGuide steps={EDITOR_WORKFLOW_STEPS} />
+            <Callout tone="warning">
+              価格・法令表記は利用者の最終確認が前提です。外部 URL
+              画像は環境によって PNG 書き出しできない場合があります。
+            </Callout>
+          </div>
         </div>
-        <p className="max-w-2xl text-xs leading-relaxed text-[var(--chirashi-muted)]">
-          価格・法令表記の最終確認は利用者側の前提（リポジトリの{" "}
-          <code className="rounded bg-[var(--chirashi-paper-2)] px-1">docs/product/mvp.md</code>
-          ）。外部 URL 画像は環境によっては書き出せません。
-        </p>
       </header>
 
-      <section className="grid gap-4 sm:grid-cols-2">
-        <label className="flex flex-col gap-1 text-sm">
-          <span className="font-medium text-[var(--chirashi-ink)]">チラシ見出し</span>
-          <input
-            className="rounded-md border border-[var(--chirashi-ink-faint)] bg-[var(--chirashi-paper)] px-3 py-2 text-[var(--chirashi-ink)] outline-none ring-[var(--chirashi-rust)] focus:ring-2"
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,680px)_minmax(520px,1fr)]">
+        <div className="space-y-5">
+
+      <section className="rounded-[1.5rem] border border-[var(--chirashi-border)] bg-[var(--chirashi-paper)] p-4 shadow-[var(--chirashi-shadow-soft)]">
+        <SectionHeader
+          eyebrow="Step 1"
+          title="テンプレと紙面の見出し"
+          description="最初に型と見出しを決めると、右のチラシがその場で完成形に近づきます。"
+        />
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <Field label="チラシ見出し">
+            <Input
             value={flyer.title ?? ""}
             onChange={(e) =>
               setFlyer((f) => ({ ...f, title: e.target.value || undefined }))
             }
             placeholder="例: 春の大市"
           />
-        </label>
-        <label className="flex flex-col gap-1 text-sm">
-          <span className="font-medium text-[var(--chirashi-ink)]">セール期間（表示用）</span>
-          <input
-            className="rounded-md border border-[var(--chirashi-ink-faint)] bg-[var(--chirashi-paper)] px-3 py-2 text-[var(--chirashi-ink)] outline-none ring-[var(--chirashi-rust)] focus:ring-2"
+          </Field>
+          <Field label="セール期間（表示用）">
+            <Input
             value={flyer.salePeriod ?? ""}
             onChange={(e) =>
               setFlyer((f) => ({ ...f, salePeriod: e.target.value || undefined }))
             }
             placeholder="例: 5/10〜5/16"
           />
-        </label>
-      </section>
-
-      <section className="flex flex-col gap-2">
-        <label className="text-sm font-medium text-[var(--chirashi-ink)]">テンプレート</label>
-        <select
-          className="max-w-md rounded-md border border-[var(--chirashi-ink-faint)] bg-[var(--chirashi-paper)] px-3 py-2 text-[var(--chirashi-ink)] outline-none ring-[var(--chirashi-rust)] focus:ring-2"
-          value={flyer.templateId}
-          onChange={(e) => {
-            const next = getTemplateById(e.target.value);
-            if (!next) return;
-            setFlyer((f) => applyTemplateChange(f, next));
-          }}
-        >
-          {SYSTEM_TEMPLATES.map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.label}（最大 {t.maxItems} 点
-              {t.hasHeroSlot ? "・ヒーロー枠あり" : ""}）
-            </option>
-          ))}
-        </select>
-        <p className="text-xs text-[var(--chirashi-muted)]">
+          </Field>
+          <Field label="テンプレート" className="sm:col-span-2">
+            <Select
+              value={flyer.templateId}
+              onChange={(e) => {
+                const next = getTemplateById(e.target.value);
+                if (!next) return;
+                setFlyer((f) => applyTemplateChange(f, next));
+              }}
+            >
+              {SYSTEM_TEMPLATES.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.label}（最大 {t.maxItems} 点
+                  {t.hasHeroSlot ? "・ヒーロー枠あり" : ""}）
+                </option>
+              ))}
+            </Select>
+          </Field>
+        </div>
+        <p className="mt-3 rounded-2xl bg-[var(--chirashi-paper-2)] px-3 py-2 text-xs text-[var(--chirashi-muted)]">
           レイアウト種別: {template.layoutKind} / 出力プリセット: {flyer.outputPreset}
         </p>
       </section>
 
-      <section className="space-y-3">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 className="text-sm font-semibold text-[var(--chirashi-ink)]">商品行</h2>
-            <p className="text-xs text-[var(--chirashi-muted)]">
-              {flyer.lineItems.length} / {template.maxItems} 行
-            </p>
-          </div>
-          <button
+      <section className="space-y-3 rounded-[1.5rem] border border-[var(--chirashi-border)] bg-[var(--chirashi-paper)] p-4 shadow-[var(--chirashi-shadow-soft)]">
+        <SectionHeader
+          eyebrow="Step 2"
+          title="商品行"
+          description={`${flyer.lineItems.length} / ${template.maxItems} 行。商品名と価格だけでも、プレビュー側でチラシらしく整います。`}
+          action={
+            <Button
             type="button"
             disabled={atCapacity}
-            className="rounded-md bg-[var(--chirashi-rust)] px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
             onClick={() =>
               setFlyer((f) => addLineItem(f, template, { id: crypto.randomUUID() }))
             }
           >
             行を追加
-          </button>
-        </div>
+            </Button>
+          }
+        />
 
         {flyer.lineItems.length === 0 ? (
-          <p className="rounded-lg border border-dashed border-[var(--chirashi-ink-faint)] bg-[var(--chirashi-paper-2)] px-4 py-8 text-center text-sm text-[var(--chirashi-muted)]">
+          <p className="rounded-2xl border border-dashed border-[var(--chirashi-border-strong)] bg-[var(--chirashi-paper-2)] px-4 py-8 text-center text-sm text-[var(--chirashi-muted)]">
             まだ行がありません。下のプレビューでは空きスロットが並びます。「行を追加」か
             「サンプル約20点を読み込む」から始められます。
           </p>
         ) : (
-          <ul className="flex flex-col gap-3">
+          <ul className="flex max-h-[76rem] flex-col gap-2 overflow-y-auto pr-1">
             {flyer.lineItems.map((row, index) => (
               <li
                 key={row.id}
-                className="rounded-lg border border-[var(--chirashi-ink-faint)] bg-[var(--chirashi-paper)] p-4 shadow-sm"
+                className="rounded-2xl border border-[var(--chirashi-border)] bg-white/80 p-3 shadow-[var(--chirashi-shadow-soft)]"
               >
                 <div className="mb-3 flex items-center justify-between gap-2">
-                  <span className="text-xs font-medium uppercase tracking-wide text-[var(--chirashi-muted)]">
+                  <span className="rounded-full bg-[var(--chirashi-yellow-soft)] px-2.5 py-1 text-xs font-black uppercase tracking-wide text-[var(--chirashi-rust)]">
                     #{index + 1}
                   </span>
-                  <button
+                  <Button
                     type="button"
-                    className="text-xs text-[var(--chirashi-rust)] underline-offset-2 hover:underline"
+                    variant="ghost"
+                    className="min-h-8 px-3 py-1 text-xs"
                     onClick={() => setFlyer((f) => removeLineItem(f, row.id))}
                   >
                     削除
-                  </button>
+                  </Button>
                 </div>
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid gap-2 sm:grid-cols-2">
                   <label className="flex flex-col gap-1 text-xs">
                     <span className="font-medium text-[var(--chirashi-ink)]">アイテム名</span>
-                    <input
-                      className="rounded border border-[var(--chirashi-ink-faint)] bg-white px-2 py-1.5 text-sm"
+                    <Input
+                      className="min-h-9 rounded-lg py-1.5"
                       value={row.name ?? ""}
                       onChange={(e) =>
                         setFlyer((f) =>
@@ -246,8 +292,8 @@ export function FlyerEditor() {
                   </label>
                   <label className="flex flex-col gap-1 text-xs">
                     <span className="font-medium text-[var(--chirashi-ink)]">価格（表示用）</span>
-                    <input
-                      className="rounded border border-[var(--chirashi-ink-faint)] bg-white px-2 py-1.5 text-sm"
+                    <Input
+                      className="min-h-9 rounded-lg py-1.5"
                       value={row.price === null || row.price === undefined ? "" : String(row.price)}
                       onChange={(e) => {
                         const v = e.target.value;
@@ -262,8 +308,8 @@ export function FlyerEditor() {
                   </label>
                   <label className="flex flex-col gap-1 text-xs">
                     <span className="font-medium text-[var(--chirashi-ink)]">価格ラベル</span>
-                    <input
-                      className="rounded border border-[var(--chirashi-ink-faint)] bg-white px-2 py-1.5 text-sm"
+                    <Input
+                      className="min-h-9 rounded-lg py-1.5"
                       value={row.priceLabel ?? ""}
                       onChange={(e) =>
                         setFlyer((f) =>
@@ -277,8 +323,8 @@ export function FlyerEditor() {
                   </label>
                   <label className="flex flex-col gap-1 text-xs">
                     <span className="font-medium text-[var(--chirashi-ink)]">短文キャッチ</span>
-                    <input
-                      className="rounded border border-[var(--chirashi-ink-faint)] bg-white px-2 py-1.5 text-sm"
+                    <Input
+                      className="min-h-9 rounded-lg py-1.5"
                       value={row.shortNote ?? ""}
                       onChange={(e) =>
                         setFlyer((f) =>
@@ -292,8 +338,8 @@ export function FlyerEditor() {
                   </label>
                   <label className="flex flex-col gap-1 text-xs sm:col-span-2">
                     <span className="font-medium text-[var(--chirashi-ink)]">画像</span>
-                    <select
-                      className="rounded border border-[var(--chirashi-ink-faint)] bg-white px-2 py-1.5 text-sm"
+                    <Select
+                      className="min-h-9 rounded-lg py-1.5"
                       value={row.imageMode}
                       onChange={(e) =>
                         setFlyer((f) =>
@@ -305,13 +351,13 @@ export function FlyerEditor() {
                     >
                       <option value="upload">事前アップロード</option>
                       <option value="ai_generate">AI 生成（非写実・図案寄り）</option>
-                    </select>
+                    </Select>
                   </label>
                   {row.imageMode === "ai_generate" ? (
                     <label className="flex flex-col gap-1 text-xs sm:col-span-2">
                       <span className="font-medium text-[var(--chirashi-ink)]">AI 画像ヒント</span>
-                      <input
-                        className="rounded border border-[var(--chirashi-ink-faint)] bg-white px-2 py-1.5 text-sm"
+                      <Input
+                        className="min-h-9 rounded-lg py-1.5"
                         value={row.aiImageHint ?? ""}
                         onChange={(e) =>
                           setFlyer((f) =>
@@ -332,7 +378,7 @@ export function FlyerEditor() {
                         <input
                           type="file"
                           accept="image/*"
-                          className="text-xs text-[var(--chirashi-ink)] file:mr-2 file:rounded file:border-0 file:bg-[var(--chirashi-paper-2)] file:px-2 file:py-1 file:text-xs"
+                          className="text-xs text-[var(--chirashi-ink)] file:mr-2 file:min-h-8 file:rounded-full file:border-0 file:bg-[var(--chirashi-paper-2)] file:px-3 file:py-1 file:text-xs file:font-bold"
                           onChange={(e) => {
                             const file = e.target.files?.[0];
                             if (!file) return;
@@ -354,8 +400,8 @@ export function FlyerEditor() {
                         <span className="font-medium text-[var(--chirashi-ink)]">
                           画像 URL（任意・CORS 注意）
                         </span>
-                        <input
-                          className="rounded border border-[var(--chirashi-ink-faint)] bg-white px-2 py-1.5 text-sm"
+                        <Input
+                          className="min-h-9 rounded-lg py-1.5"
                           value={
                             row.uploadedImageRef?.startsWith("data:") ? "" : (row.uploadedImageRef ?? "")
                           }
@@ -378,48 +424,58 @@ export function FlyerEditor() {
         )}
       </section>
 
-      <section className="space-y-3 border-t border-[var(--chirashi-ink-faint)] pt-8">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 className="text-sm font-semibold text-[var(--chirashi-ink)]">
-              プレビュー & PNG
-            </h2>
-            <p className="text-xs text-[var(--chirashi-muted)]">
-              A4 片面の見た目。保存時は約 300dpi 相当の解像度です。
-            </p>
-          </div>
-          <button
+        </div>
+
+      <section
+        ref={previewPaneRef}
+        className="space-y-3 rounded-[1.5rem] border border-[var(--chirashi-border)] bg-[var(--chirashi-paper)] p-4 shadow-[var(--chirashi-shadow-card)] xl:sticky xl:top-6"
+      >
+        <SectionHeader
+          eyebrow="Step 3"
+          title="プレビュー & PNG"
+          description={`A4 片面の見た目。現在の表示倍率は ${Math.round(previewScale * 100)}% です。保存時は約 300dpi 相当で書き出します。`}
+          action={
+            <Button
             type="button"
             disabled={exporting}
             onClick={handleExportPng}
-            className="rounded-md border border-[var(--chirashi-ink-faint)] bg-[var(--chirashi-paper)] px-4 py-2 text-sm font-semibold text-[var(--chirashi-ink)] shadow-sm transition hover:bg-[var(--chirashi-paper-2)] disabled:cursor-not-allowed disabled:opacity-50"
+            variant="secondary"
           >
             {exporting ? "書き出し中…" : "PNG を保存"}
-          </button>
-        </div>
+            </Button>
+          }
+        />
         {exportError ? (
-          <p className="text-sm text-red-600" role="alert">
+          <Callout tone="error" role="alert">
             {exportError}
-          </p>
+          </Callout>
         ) : null}
-        <div className="flex justify-center overflow-auto rounded-lg border border-[var(--chirashi-ink-faint)] bg-neutral-100/70 p-4 dark:bg-neutral-900/40">
+        <div className="overflow-auto rounded-[1.25rem] border border-[var(--chirashi-border)] bg-[var(--chirashi-paper-2)] p-3">
           <div
-            className="flex justify-center"
+            className="relative mx-auto shrink-0"
             style={{
-              height: A4_ARTBOARD_HEIGHT * previewScale + 32,
+              width: A4_ARTBOARD_WIDTH * previewScale,
+              height: A4_ARTBOARD_HEIGHT * previewScale,
             }}
           >
             <div
+              className="absolute left-0 top-0"
               style={{
+                width: A4_ARTBOARD_WIDTH,
+                height: A4_ARTBOARD_HEIGHT,
                 transform: `scale(${previewScale})`,
-                transformOrigin: "top center",
+                transformOrigin: "top left",
               }}
             >
               <FlyerArtboard ref={artboardRef} flyer={flyer} template={template} />
             </div>
           </div>
         </div>
+        <Callout>
+          右側を見ながら編集できます。画面幅に合わせてプレビュー倍率を自動調整し、狭い画面ではスクロールで紙面全体を確認できます。
+        </Callout>
       </section>
+      </div>
     </div>
   );
 }
